@@ -5,6 +5,8 @@ const { authenticateUser } = require("../middlewares/authenticateUser.js");
 const Connect = require("../models/Connect");
 const User = require("../models/user");
 
+const { run } = require("../utils/ses_sendemail.js");
+
 requestRouter.post(
   "/request/send/:status/:toUserId",
   authenticateUser,
@@ -49,8 +51,31 @@ requestRouter.post(
 
       const savedConnection = await newConnection.save();
 
-      res.json({
+      // 6. Send email only for interested status
+      let emailStatus = "not_sent";
+
+      if (status === "interested") {
+        try {
+          const emailResult = await run(toUserId.emailId);
+
+          emailStatus = "sent";
+
+          console.log("Email result:", emailResult.MessageId);
+        } catch (emailError) {
+          emailStatus = "failed";
+
+          console.error(
+            "Connection saved, but email could not be sent:",
+            emailError,
+          );
+        }
+      }
+
+      // 7. Send response
+      return res.status(201).json({
+        message: "Connection request created successfully",
         apiResult: savedConnection,
+        emailStatus,
       });
     } catch (error) {
       res.status(400).json({

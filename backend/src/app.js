@@ -7,6 +7,8 @@ const cors = require("cors");
 const connectDB = require("./config/connectDB.js");
 const cookieParser = require("cookie-parser");
 
+require("./utils/cronjob.js"); // Import the cron job file to run the scheduled task
+
 // It is a middleware to run all the time to convert json into JS object
 app.use(
   cors({
