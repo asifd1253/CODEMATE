@@ -9,6 +9,16 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const closeProfileMenu = (event) => {
+    if (!event.target.closest("a, button")) return;
+
+    // DaisyUI keeps the dropdown open while an item has focus.
+    const focused = document.activeElement;
+    if (event.currentTarget.parentElement.contains(focused)) {
+      focused.blur();
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await axios.post(
@@ -63,6 +73,7 @@ const Navbar = () => {
 
             <ul
               tabIndex={0}
+              onClick={closeProfileMenu}
               className="menu dropdown-content z-50 mt-3 w-52 rounded-box border border-base-300 bg-base-100 p-2 text-base-content shadow-xl"
             >
               <li>
