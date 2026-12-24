@@ -1,0 +1,35 @@
+﻿.profile-card {
+  container-type: inline-size;
+}
+
+.profile-content {
+  padding: 0.75rem;
+}
+
+.profile-portrait {
+  height: clamp(14rem, 75cqw, 22rem);
+}
+
+.profile-details {
+  padding: 1.25rem 0.5rem 0.5rem;
+}
+
+@container (min-width: 42rem) {
+  .profile-content {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    gap: 4cqw;
+    padding: 1rem;
+  }
+
+  .profile-portrait {
+    height: auto;
+    min-height: 23rem;
+    max-height: 34rem;
+  }
+
+  .profile-details {
+    justify-content: center;
+    padding: 1.25rem 1.25rem 1.25rem 0;
+  }
+}

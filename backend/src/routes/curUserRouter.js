@@ -2,7 +2,7 @@ const express = require("express");
 const curUserRouter = express.Router();
 const bcrypt = require("bcrypt");
 
-const { authenticateUser } = require("../middlewares/authenticateUser.js");
+const { authenticateUser, requireProfilePhoto } = require("../middlewares/authenticateUser.js");
 const Connect = require("../models/Connect");
 const User = require("../models/user");
 
@@ -12,6 +12,7 @@ const OTHERS_USER_SAFE_DATA =
 curUserRouter.get(
   "/user/requests/received",
   authenticateUser,
+  requireProfilePhoto,
   async (req, res) => {
     try {
       const curUser = req.user;
@@ -31,7 +32,7 @@ curUserRouter.get(
   },
 );
 
-curUserRouter.get("/user/network", authenticateUser, async (req, res) => {
+curUserRouter.get("/user/network", authenticateUser, requireProfilePhoto, async (req, res) => {
   try {
     const curUser = req.user;
 
@@ -61,7 +62,7 @@ curUserRouter.get("/user/network", authenticateUser, async (req, res) => {
   }
 });
 
-curUserRouter.get("/user/feed", authenticateUser, async (req, res) => {
+curUserRouter.get("/user/feed", authenticateUser, requireProfilePhoto, async (req, res) => {
   try {
     const curUser = req.user;
 
@@ -85,6 +86,7 @@ curUserRouter.get("/user/feed", authenticateUser, async (req, res) => {
     hideInFeed.add(curUser._id.toString());
 
     const feedUsers = await User.find({
+      photoUrl: User.photoFilter,
       _id: {
         $nin: [...hideInFeed],
       },

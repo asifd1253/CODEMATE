@@ -14,7 +14,6 @@ authRouter.post("/signup", async (req, res) => {
       password,
       age,
       gender,
-      photoUrl,
       about,
       skills,
     } = req.body;
@@ -30,7 +29,6 @@ authRouter.post("/signup", async (req, res) => {
       password: passwordHash,
       age,
       gender,
-      photoUrl,
       about,
       skills,
     });

@@ -1,6 +1,5 @@
 import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router";
-import Home from "./pages/Home";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import Layout from "./components/Layout";
@@ -34,6 +33,7 @@ const App = () => {
               <Route path="/network" element={<MyNetwork />} />
               <Route path="/requests" element={<MyRequests />} />
             </Route>
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </BrowserRouter>
       </Provider>

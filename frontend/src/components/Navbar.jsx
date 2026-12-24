@@ -11,12 +11,11 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-      const res = await axios.post(
+      await axios.post(
         BASE_URL + "/logout",
         {},
         { withCredentials: true },
       );
-      // console.log(res.data);
 
       dispatch({ type: "store/clearStore" });
       navigate("/login");
@@ -50,14 +49,16 @@ const Navbar = () => {
                 Welcome, {curUser.firstName || "User"}
               </span>
 
-              <div className="avatar online">
-                <div className="w-10 rounded-full ring-2 ring-neutral ring-offset-2 ring-offset-base-100">
-                  <img
-                    src={curUser.photoUrl || "/default-avatar.png"}
-                    alt={`${curUser.firstName || "User"}'s profile`}
-                  />
+              {curUser.photoUrl && (
+                <div className="avatar online">
+                  <div className="w-10 rounded-full ring-2 ring-neutral ring-offset-2 ring-offset-base-100">
+                    <img
+                      src={curUser.photoUrl}
+                      alt={`${curUser.firstName || "User"}'s profile`}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
             </label>
 
             <ul

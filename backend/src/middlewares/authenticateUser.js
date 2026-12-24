@@ -25,4 +25,11 @@ const authenticateUser = async (req, res, next) => {
   }
 };
 
-module.exports = { authenticateUser };
+const requireProfilePhoto = (req, res, next) => {
+  if (!req.user.photoUrl) {
+    return res.status(403).json({ message: "Upload a profile photo to continue." });
+  }
+  next();
+};
+
+module.exports = { authenticateUser, requireProfilePhoto };

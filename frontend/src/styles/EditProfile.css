@@ -1,0 +1,56 @@
+﻿.editor-panel {
+  @apply min-w-0 rounded-3xl border border-base-content/10 bg-base-100 shadow-xl shadow-black/5;
+}
+
+.editor-heading {
+  @apply flex items-center gap-3 border-b border-base-content/10 px-5 py-5 text-lg font-semibold tracking-tight sm:px-7;
+}
+
+.editor-heading > svg {
+  @apply text-amber-600;
+}
+
+.editor-field {
+  @apply flex min-w-0 flex-col gap-2 text-sm font-semibold;
+}
+
+.editor-field :is(input, select, textarea) {
+  @apply w-full min-w-0 rounded-xl border border-base-content/20 bg-base-200/40 px-3.5 py-2.5 text-base font-normal leading-6 text-base-content transition-colors placeholder:text-base-content/50 sm:text-sm;
+}
+
+.editor-field :is(input, select) {
+  @apply h-11;
+}
+
+.editor-field textarea {
+  @apply resize-y;
+}
+
+.editor-upload {
+  @apply flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-base-content/25 bg-base-200/40 p-4 transition-colors hover:border-amber-500 hover:bg-amber-400/5;
+}
+
+.editor-field :is(input, select, textarea):focus,
+.editor-upload:focus-within {
+  @apply border-amber-500 outline-none ring-2 ring-amber-400/25;
+}
+
+#profile-preview .profile-card {
+  @apply m-0 max-w-none border-0 bg-transparent shadow-none;
+}
+
+#profile-preview .profile-content {
+  @apply p-5 sm:p-6;
+}
+
+#profile-preview .profile-details {
+  @apply gap-5 px-0 pb-0;
+}
+
+#profile-preview .profile-portrait {
+  height: clamp(14rem, 68cqw, 20rem);
+}
+
+#profile-preview .profile-details h2 {
+  @apply text-2xl;
+}
