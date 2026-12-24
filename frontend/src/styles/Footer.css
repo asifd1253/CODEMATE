@@ -1,0 +1,19 @@
+.site-footer {
+  @apply border-t border-base-content/10 bg-base-100 text-base-content;
+}
+
+.site-footer-inner {
+  @apply mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 sm:px-8 lg:flex-row;
+}
+
+.site-footer-links {
+  @apply flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-medium text-base-content/75;
+}
+
+.site-footer-links a {
+  @apply rounded py-2 hover:text-base-content hover:underline hover:underline-offset-4;
+}
+
+.site-footer-links a[aria-current] {
+  @apply text-base-content underline decoration-amber-400 decoration-2 underline-offset-4;
+}

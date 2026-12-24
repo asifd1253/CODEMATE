@@ -1,6 +1,6 @@
 import React from "react";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router";
-import Login from "./pages/Login";
+import AuthPage from "./pages/AuthPage";
 import Profile from "./pages/Profile";
 import Layout from "./components/Layout";
 import { Provider } from "react-redux";
@@ -11,7 +11,6 @@ import ResetPassword from "./components/ResetPassword";
 import DeleteAccount from "./components/DeleteAccount";
 import EditProfile from "./components/EditProfile";
 import MyNetwork from "./pages/MyNetwork";
-import SignUp from "./pages/SignUp";
 import MyRequests from "./pages/MyRequests";
 
 const App = () => {
@@ -20,8 +19,8 @@ const App = () => {
       <Provider store={store}>
         <BrowserRouter>
           <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
+            <Route path="/login" element={<AuthPage key="login" />} />
+            <Route path="/signup" element={<AuthPage key="signup" signup />} />
             <Route element={<Layout />}>
               <Route path="/" element={<Feed />} />
               <Route path="/feed" element={<Feed />} />

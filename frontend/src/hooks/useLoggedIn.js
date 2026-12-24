@@ -10,20 +10,23 @@ const useLoggedIn = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const controller = new AbortController();
     const checkLogin = async () => {
       try {
         const res = await axios.get(`${BASE_URL}/profile/view`, {
           withCredentials: true,
+          signal: controller.signal,
         });
 
         dispatch(addUser(res.data));
         navigate("/feed", { replace: true });
-      } catch (error) {
-        console.log("User is not logged in");
+      } catch {
+        // The form remains available to signed-out visitors.
       }
     };
 
     checkLogin();
+    return () => controller.abort();
   }, [dispatch, navigate]);
 };
 
