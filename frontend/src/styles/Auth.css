@@ -214,6 +214,10 @@
   outline: none;
   border-radius: inherit;
 }
+.auth-names .auth-input input,
+.auth-input input[type="email"] {
+  padding-left: 8px;
+}
 .auth-input input:last-child {
   padding-right: 12px;
 }

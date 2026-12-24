@@ -12,6 +12,7 @@ import DeleteAccount from "./components/DeleteAccount";
 import EditProfile from "./components/EditProfile";
 import MyNetwork from "./pages/MyNetwork";
 import MyRequests from "./pages/MyRequests";
+import Chat from "./pages/Chat";
 
 const App = () => {
   return (
@@ -30,6 +31,7 @@ const App = () => {
               <Route path="/delete-account" element={<DeleteAccount />} />
               <Route path="/profile/edit" element={<EditProfile />} />
               <Route path="/network" element={<MyNetwork />} />
+              <Route path="/chat/:peer?" element={<Chat />} />
               <Route path="/requests" element={<MyRequests />} />
             </Route>
             <Route path="*" element={<Navigate to="/login" replace />} />

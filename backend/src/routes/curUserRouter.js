@@ -4,6 +4,7 @@ const bcrypt = require("bcrypt");
 
 const { authenticateUser, requireProfilePhoto } = require("../middlewares/authenticateUser.js");
 const Connect = require("../models/Connect");
+const Message = require("../models/Message");
 const User = require("../models/user");
 
 const OTHERS_USER_SAFE_DATA =
@@ -138,6 +139,8 @@ curUserRouter.delete("/user/delete", authenticateUser, async (req, res) => {
     await Connect.deleteMany({
       $or: [{ fromUserId: userId }, { toUserId: userId }],
     });
+
+    await Message.deleteMany({ $or: [{ sender: userId }, { recipient: userId }] });
 
     // Delete the user
     const deletedUser = await User.findByIdAndDelete(userId);

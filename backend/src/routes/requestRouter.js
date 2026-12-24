@@ -118,6 +118,9 @@ requestRouter.post(
       connectRequest.status = req.params.status;
 
       const resultData = await connectRequest.save();
+      if (req.params.status === "accepted") {
+        require("../utils/chatEvents").notify(resultData.fromUserId, resultData.toUserId);
+      }
 
       res.status(200).json({
         message: "Request Accepted check the request document",

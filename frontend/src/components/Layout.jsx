@@ -1,6 +1,13 @@
-import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
+import {
+  Navigate,
+  Outlet,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from "react-router";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
+import LiveChat from "./LiveChat";
 import { useEffect, useState } from "react";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch, useSelector } from "react-redux";
@@ -9,6 +16,7 @@ import axios from "axios";
 
 const Layout = () => {
   const { pathname } = useLocation();
+  const inChat = useMatch("/chat/:peer?");
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const userData = useSelector((store) => store.user);
@@ -68,13 +76,21 @@ const Layout = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
+    <LiveChat key={userData._id} enabled={!!userData.photoUrl}>
+      <div
+        className={
+          inChat
+            ? "flex h-dvh flex-col overflow-hidden"
+            : "flex min-h-screen flex-col"
+        }
+      >
+        <Navbar />
+        <main className="min-h-0 flex-1">
+          <Outlet />
+        </main>
+        {!inChat && <Footer />}
+      </div>
+    </LiveChat>
   );
 };
 

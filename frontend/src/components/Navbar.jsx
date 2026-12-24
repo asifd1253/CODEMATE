@@ -1,4 +1,5 @@
 import React from "react";
+import { MessageCircle } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router";
 import axios from "axios";
@@ -21,11 +22,7 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.post(
-        BASE_URL + "/logout",
-        {},
-        { withCredentials: true },
-      );
+      await axios.post(BASE_URL + "/logout", {}, { withCredentials: true });
 
       dispatch({ type: "store/clearStore" });
       navigate("/login");
@@ -46,6 +43,16 @@ const Navbar = () => {
           />
         </Link>
       </div>
+      {curUser?.photoUrl && (
+        <Link
+          to="/chat"
+          className="btn btn-circle btn-ghost"
+          aria-label="Messages"
+          title="Messages"
+        >
+          <MessageCircle size={23} />
+        </Link>
+      )}
       {/* Profile Dropdown */}
       <div className="flex-none px-2 active:scale-95">
         {curUser && (
@@ -55,7 +62,9 @@ const Navbar = () => {
               className="flex cursor-pointer items-center gap-3 rounded-full px-3 py-2 transition-colors hover:bg-base-200"
               aria-label="Open profile menu"
             >
-              <span className="text-sm font-medium text-base-content">
+              <span
+                className={`max-w-44 truncate text-sm font-medium text-base-content ${curUser.photoUrl ? "hidden sm:block" : ""}`}
+              >
                 Welcome, {curUser.firstName || "User"}
               </span>
 
