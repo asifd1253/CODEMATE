@@ -24,6 +24,7 @@ const profileRouter = require("../src/routes/profileRouter.js");
 const requestRouter = require("../src/routes/requestRouter.js");
 const curUserRouter = require("./routes/curUserRouter.js");
 
+app.use("/chat", require("./routes/chatRouter"));
 app.use("/", authRouter, profileRouter, requestRouter, curUserRouter);
 
 connectDB()

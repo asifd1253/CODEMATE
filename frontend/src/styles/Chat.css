@@ -1,0 +1,165 @@
+.chat-page {
+  @apply flex h-full flex-col bg-base-200 text-base-content md:p-5 lg:p-8;
+}
+.chat-frame {
+  @apply mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 grid-rows-1 overflow-hidden bg-base-100 md:grid-cols-[19rem_minmax(0,1fr)] md:rounded-2xl md:border md:border-base-content/10 md:shadow-lg lg:grid-cols-[22rem_minmax(0,1fr)];
+}
+.chat-inbox,
+.chat-thread {
+  @apply flex min-h-0 min-w-0 flex-col;
+}
+.chat-inbox {
+  @apply border-base-content/10 md:border-r;
+}
+.chat-inbox header {
+  @apply space-y-5 p-5;
+}
+.chat-live {
+  @apply flex items-center gap-1.5 text-xs font-medium;
+}
+.chat-live i {
+  @apply size-2 rounded-full;
+}
+.chat-search {
+  @apply flex items-center gap-2 rounded-xl border border-base-content/10 bg-base-200 px-3 focus-within:ring-2 focus-within:ring-amber-500;
+}
+.chat-search input {
+  @apply h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-base-content/70 md:text-sm;
+}
+.chat-list {
+  @apply min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 pb-3;
+}
+.chat-list > p {
+  @apply px-3 py-6 text-center text-sm;
+}
+.chat-contact {
+  @apply flex items-center gap-3 rounded-xl border border-transparent px-3 py-3.5 transition-colors hover:bg-base-200;
+}
+.chat-contact[aria-current] {
+  @apply border-amber-400/40 bg-amber-400/10;
+}
+.chat-avatar {
+  @apply grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-amber-400/20 text-sm font-bold uppercase;
+}
+.chat-avatar img {
+  @apply size-full object-cover;
+}
+.chat-unread {
+  @apply min-w-5 rounded-full bg-amber-400 px-1.5 text-center text-xs font-bold leading-5 text-slate-950;
+}
+.chat-network {
+  @apply flex items-center justify-center gap-2 border-t border-base-content/10 p-4 text-sm font-semibold hover:bg-base-200;
+}
+.chat-thread {
+  @apply relative bg-base-200/60;
+  background-image: radial-gradient(
+    circle at top right,
+    rgb(251 191 36 / 0.045),
+    transparent 60%
+  );
+}
+.chat-title {
+  @apply flex shrink-0 items-center gap-3 border-b border-base-content/10 bg-base-100 px-3 py-3 md:px-6 md:py-4;
+}
+.chat-back {
+  @apply grid size-10 shrink-0 place-items-center rounded-full hover:bg-base-200 md:hidden;
+}
+.chat-placeholder {
+  @apply m-auto flex max-w-sm flex-col items-center gap-3 p-6 text-center;
+  overflow-wrap: anywhere;
+}
+.chat-placeholder > svg,
+.chat-placeholder .chat-avatar {
+  @apply mb-2 size-20 rounded-full bg-amber-400/15 text-xl;
+}
+.chat-placeholder > svg {
+  @apply p-5;
+}
+.chat-placeholder p {
+  @apply text-sm leading-6 opacity-80;
+}
+.message-log {
+  @apply flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-5 md:px-7;
+  overflow-anchor: none;
+}
+.message-log > * {
+  flex-shrink: 0;
+}
+.older-messages,
+.jump-latest,
+.chat-day {
+  @apply self-center rounded-full border border-base-content/10 bg-base-100 px-3 py-1.5 text-xs font-medium;
+}
+.jump-latest {
+  @apply my-1 shadow-sm;
+}
+.chat-day {
+  @apply mb-2 mt-3 border-transparent bg-transparent opacity-75;
+}
+.message-bubble {
+  @apply max-w-[86%] self-start rounded-2xl rounded-bl-sm border border-base-content/10 bg-base-100 px-4 py-2.5 shadow-sm md:max-w-[72%];
+}
+.message-bubble.outgoing {
+  @apply self-end rounded-bl-2xl rounded-br-sm border-amber-400/30 bg-amber-400/15;
+}
+.message-bubble p {
+  @apply whitespace-pre-wrap text-[15px] leading-6;
+  overflow-wrap: anywhere;
+}
+.message-bubble time {
+  @apply mt-1 block text-right text-[11px] opacity-75;
+}
+.message-file,
+.file-preview {
+  @apply flex min-w-0 items-center gap-3 rounded-xl border border-base-content/10 bg-base-100/80 p-3 text-sm;
+}
+.message-file {
+  @apply mb-1 w-64 max-w-full hover:border-amber-500;
+}
+.message-file svg,
+.file-preview svg {
+  @apply shrink-0;
+}
+.message-compose {
+  @apply shrink-0 border-t border-base-content/10 bg-base-100 px-3 pb-2 pt-3 md:px-6 md:pb-3 md:pt-4;
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.file-preview {
+  @apply mb-2 w-fit max-w-full py-1;
+}
+.file-preview button {
+  @apply grid size-9 shrink-0 place-items-center;
+}
+.compose-row {
+  @apply flex items-end gap-1 rounded-2xl border border-base-content/15 bg-base-200 p-1.5 focus-within:border-amber-500;
+}
+.compose-row button {
+  @apply grid size-11 shrink-0 place-items-center rounded-xl hover:bg-base-100 disabled:opacity-50;
+}
+.compose-row .send-message {
+  @apply bg-amber-400 text-slate-950 hover:bg-amber-300;
+}
+.compose-row textarea {
+  @apply max-h-32 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base leading-6 outline-none placeholder:text-base-content/70;
+}
+.compose-hint {
+  @apply mt-1.5 flex justify-between px-2 text-xs opacity-75;
+}
+.chat-warning {
+  @apply bg-error/10 px-4 py-2 text-center text-sm;
+}
+.chat-warning button {
+  @apply font-semibold underline;
+}
+@media (max-width: 767px) {
+  .chat-open .chat-inbox,
+  .chat-frame:not(.chat-open) .chat-thread {
+    display: none;
+  }
+  .app-navbar .flex-1 {
+    min-width: 0;
+  }
+  .app-navbar .flex-1 img {
+    max-width: 36vw;
+  }
+}
