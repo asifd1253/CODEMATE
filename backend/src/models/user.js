@@ -3,6 +3,9 @@ const validator = require("validator");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
+// Older accounts stored this placeholder as their photo.
+const legacyAvatar = "https://imgs.search.brave.com/-jEdCYfJyeaHlEjKV17YbcXIBU6O08qlFR84iZlQSY8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wNzkv/MDAyLzkxOC9zbWFs/bC8zZC1kZWZhdWx0/LXVzZXItcHJvZmls/ZS1hdmF0YXItY2ly/Y2xlLWljb24tcG5n/LnBuZw";
+
 const userSchema = mongoose.Schema(
   {
     firstName: {
@@ -48,8 +51,7 @@ const userSchema = mongoose.Schema(
     },
     photoUrl: {
       type: String,
-      default:
-        "https://imgs.search.brave.com/-jEdCYfJyeaHlEjKV17YbcXIBU6O08qlFR84iZlQSY8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wNzkv/MDAyLzkxOC9zbWFs/bC8zZC1kZWZhdWx0/LXVzZXItcHJvZmls/ZS1hdmF0YXItY2ly/Y2xlLWljb24tcG5n/LnBuZw",
+      get: (url) => url === legacyAvatar ? undefined : url,
       validate(value) {
         if (!validator.isURL(value)) {
           throw new Error("Photo URL is invalid:" + value);
@@ -72,6 +74,7 @@ const userSchema = mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: { getters: true, virtuals: false },
   },
 );
 
@@ -85,6 +88,8 @@ userSchema.methods.getJWT = function () {
 userSchema.methods.isPasswordSame = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
+
+userSchema.statics.photoFilter = { $type: "string", $nin: ["", legacyAvatar] };
 
 const User = mongoose.model("User", userSchema);
 

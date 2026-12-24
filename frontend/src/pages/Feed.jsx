@@ -1,5 +1,6 @@
-import React, { useEffect } from "react";
-import UserCard from "../components/UserCard";
+﻿import { useEffect, useState } from "react";
+import { CircleCheck, CloudOff, Layers, RefreshCw } from "lucide-react";
+import SwipeDeck from "../components/SwipeDeck";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,35 +8,86 @@ import { addFeed } from "../app/feedSlice";
 
 const Feed = () => {
   const dispatch = useDispatch();
-  const feedItems = useSelector((state) => state.feed.items);
-  const fetchFeed = async () => {
-    if (feedItems.length > 0) return;
-    try {
-      const feedResponse = await axios.get(BASE_URL + "/user/feed", {
-        withCredentials: true,
-      });
-      // console.log(feedResponse);
-
-      dispatch(addFeed(feedResponse.data.apiResult));
-    } catch (error) {
-      console.error("Error fetching feed:", error);
-    }
-  };
+  const items = useSelector((state) => state.feed.items);
+  const hasProfiles = items.length > 0;
+  const [status, setStatus] = useState("loading");
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    fetchFeed();
-  }, []);
+    if (hasProfiles) return;
+    const controller = new AbortController();
+    axios
+      .get(BASE_URL + "/user/feed", {
+        withCredentials: true,
+        signal: controller.signal,
+      })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        dispatch(addFeed(data.apiResult));
+        if (!data.apiResult.length) setStatus("empty");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("error");
+      });
+    return () => controller.abort();
+  }, [dispatch, hasProfiles, retry]);
+
+  const failed = status === "error";
   return (
-    <div>
-      {feedItems.length > 0 ? (
-        // feedItems.map((user)=>{
-        //   return <UserCard user={user} key={user._id} />
-        // })
-        <UserCard user={feedItems[0]} key={feedItems[0]._id} />
-      ) : (
-        <p className="my-10 text-center text-lg">No users found.</p>
-      )}
-    </div>
+    <section className="min-h-[calc(100svh-5rem)] overflow-x-clip bg-base-200/50 px-4 py-6 sm:px-8 sm:py-10">
+      <div className="mx-auto max-w-4xl">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Discover developers
+          </h1>
+          {hasProfiles && (
+            <span className="flex items-center gap-2 text-sm font-medium text-base-content/70">
+              <Layers size={17} aria-hidden="true" />
+              {items.length} {items.length === 1 ? "profile" : "profiles"} left
+            </span>
+          )}
+        </header>
+        {hasProfiles ? (
+          <SwipeDeck user={items[0]} count={items.length} />
+        ) : status === "loading" ? (
+          <div
+            role="status"
+            className="flex min-h-96 items-center justify-center gap-3 rounded-3xl bg-base-100 text-base-content/70"
+          >
+            <span className="loading loading-spinner loading-sm" />
+            Finding developers…
+          </div>
+        ) : (
+          <div
+            role="status"
+            className="flex min-h-96 flex-col items-center justify-center rounded-3xl border border-base-300 bg-base-100 p-6 text-center"
+          >
+            {failed ? (
+              <CloudOff size={36} />
+            ) : (
+              <CircleCheck size={36} className="text-success" />
+            )}
+            <h2 className="mt-5 text-xl font-semibold">
+              {failed ? "Couldn’t load profiles" : "You’re all caught up"}
+            </h2>
+            <p className="mt-2 text-base-content/70">
+              {failed
+                ? "Check your connection and try again."
+                : "Check back later for new developers."}
+            </p>
+            <button
+              className="btn btn-outline mt-6"
+              onClick={() => {
+                setStatus("loading");
+                setRetry((value) => value + 1);
+              }}
+            >
+              <RefreshCw size={16} /> {failed ? "Try again" : "Refresh feed"}
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 };
 

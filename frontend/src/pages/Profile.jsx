@@ -10,7 +10,7 @@ const Profile = () => {
     <>
       {user && (
       <div>
-        <UserCard user={user} showActions={false}/>
+        <UserCard user={user}/>
       </div>
       )}
     </>

@@ -18,7 +18,6 @@ const validateEditUser = (req) => {
     "lastName",
     "age",
     "gender",
-    "photoUrl",
     "about",
     "skills",
   ];

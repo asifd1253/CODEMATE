@@ -1,0 +1,66 @@
+﻿.deck-layer {
+  @apply pointer-events-none absolute inset-y-0 rounded-3xl border border-base-content/20 bg-base-100 shadow-lg;
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, currentColor 10%, transparent),
+    transparent 40%
+  );
+}
+
+.deck-front {
+  position: relative;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateX(var(--distance, 0px)) rotate(var(--tilt, 0deg));
+  transition: transform 220ms ease-out;
+}
+
+.deck-front[data-dragging] {
+  cursor: grabbing;
+  transition: none;
+}
+
+.deck-front[aria-busy="true"] {
+  cursor: progress;
+  pointer-events: none;
+}
+
+.deck-front[data-choice]::after {
+  content: attr(data-choice);
+  position: absolute;
+  top: 1.75rem;
+  right: 1.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  font-weight: 700;
+  background: #9f1239;
+  color: white;
+  opacity: var(--strength, 0);
+  pointer-events: none;
+}
+
+.deck-front[data-choice="Connect"]::after {
+  left: 1.75rem;
+  right: auto;
+  background: #065f46;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck-front > .profile-card {
+    animation: deal-card 220ms ease-out;
+  }
+}
+
+@keyframes deal-card {
+  from {
+    transform: translateY(12px) scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-front {
+    transition: none;
+  }
+}

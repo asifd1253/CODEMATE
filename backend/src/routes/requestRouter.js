@@ -1,7 +1,7 @@
 const express = require("express");
 const requestRouter = express.Router();
 
-const { authenticateUser } = require("../middlewares/authenticateUser.js");
+const { authenticateUser, requireProfilePhoto } = require("../middlewares/authenticateUser.js");
 const Connect = require("../models/Connect");
 const User = require("../models/user");
 
@@ -10,6 +10,7 @@ const { run } = require("../utils/ses_sendemail.js");
 requestRouter.post(
   "/request/send/:status/:toUserId",
   authenticateUser,
+  requireProfilePhoto,
   async (req, res) => {
     try {
       const curUser = req.user;
@@ -88,6 +89,7 @@ requestRouter.post(
 requestRouter.post(
   "/request/review/:status/:requestId",
   authenticateUser,
+  requireProfilePhoto,
   async (req, res) => {
     try {
       const curUser = req.user;

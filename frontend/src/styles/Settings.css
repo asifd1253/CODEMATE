@@ -1,0 +1,57 @@
+﻿.settings-heading {
+  @apply mb-3 text-sm font-semibold text-base-content/80;
+}
+
+.settings-panel {
+  @apply divide-y divide-base-content/10 rounded-2xl border border-base-content/10 bg-base-100 shadow-sm;
+}
+
+.settings-row {
+  @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-5 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-base-200/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 sm:gap-5 sm:p-6;
+}
+
+.settings-icon {
+  @apply grid size-10 place-items-center rounded-xl bg-amber-400/15 text-amber-700 sm:size-12;
+}
+
+.settings-title {
+  @apply block text-base font-semibold;
+}
+
+.settings-arrow {
+  @apply text-base-content/50 transition-colors;
+}
+
+.settings-row:hover .settings-arrow {
+  @apply text-base-content;
+}
+
+.settings-danger {
+  @apply border-error/30;
+}
+
+.settings-danger .settings-icon {
+  @apply bg-error/10;
+}
+
+.settings-danger .settings-icon,
+.settings-danger .settings-title,
+.settings-danger .settings-row:hover .settings-arrow {
+  @apply text-red-700;
+}
+
+.settings-danger .settings-row {
+  @apply hover:bg-error/5 focus-visible:outline-error;
+}
+
+@media (prefers-color-scheme: dark) {
+  .settings-icon {
+    @apply text-amber-400;
+  }
+
+  .settings-danger .settings-icon,
+  .settings-danger .settings-title,
+  .settings-danger .settings-row:hover .settings-arrow {
+    @apply text-red-400;
+  }
+}
