@@ -4,7 +4,9 @@ import SwipeDeck from "../components/SwipeDeck";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch, useSelector } from "react-redux";
-import { addFeed } from "../app/feedSlice";
+import { addFeed, removeAllFeed } from "../app/feedSlice";
+import { Link } from "react-router";
+import { billing } from "../utils/billing";
 
 const Feed = () => {
   const dispatch = useDispatch();
@@ -12,12 +14,40 @@ const Feed = () => {
   const hasProfiles = items.length > 0;
   const [status, setStatus] = useState("loading");
   const [retry, setRetry] = useState(0);
+  const [skill, setSkill] = useState("");
+  const [query, setQuery] = useState("");
+  const [premium, setPremium] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    billing
+      .get("access", { signal: controller.signal })
+      .then(({ data }) => setPremium(data.premium))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (skill) dispatch(removeAllFeed());
+    },
+    [skill, dispatch],
+  );
+
+  function filter(value) {
+    setSkill(value);
+    setQuery(value);
+    dispatch(removeAllFeed());
+    setStatus("loading");
+    setRetry((n) => n + 1);
+  }
 
   useEffect(() => {
     if (hasProfiles) return;
     const controller = new AbortController();
     axios
       .get(BASE_URL + "/user/feed", {
+        params: skill ? { skill } : {},
         withCredentials: true,
         signal: controller.signal,
       })
@@ -30,7 +60,7 @@ const Feed = () => {
         if (!controller.signal.aborted) setStatus("error");
       });
     return () => controller.abort();
-  }, [dispatch, hasProfiles, retry]);
+  }, [dispatch, hasProfiles, retry, skill]);
 
   const failed = status === "error";
   return (
@@ -47,6 +77,43 @@ const Feed = () => {
             </span>
           )}
         </header>
+        {premium ? (
+          <form
+            className="mb-6 flex flex-wrap items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              filter(query.trim());
+            }}
+          >
+            <input
+              className="input input-bordered min-w-0 flex-1"
+              aria-label="Exact skill"
+              placeholder="Skill, e.g. React"
+              maxLength={60}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button className="btn bg-amber-400 text-slate-950 hover:bg-amber-300">
+              Filter
+            </button>
+            {skill && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => filter("")}
+              >
+                Clear {skill}
+              </button>
+            )}
+          </form>
+        ) : (
+          <Link
+            to="/premium"
+            className="mb-5 inline-block text-sm font-semibold underline decoration-amber-500 underline-offset-4"
+          >
+            Filter by skill with Premium
+          </Link>
+        )}
         {hasProfiles ? (
           <SwipeDeck user={items[0]} count={items.length} />
         ) : status === "loading" ? (
@@ -68,7 +135,11 @@ const Feed = () => {
               <CircleCheck size={36} className="text-success" />
             )}
             <h2 className="mt-5 text-xl font-semibold">
-              {failed ? "Couldn’t load profiles" : "You’re all caught up"}
+              {failed
+                ? "Couldn’t load profiles"
+                : skill
+                  ? "No profiles match this skill"
+                  : "You’re all caught up"}
             </h2>
             <p className="mt-2 text-base-content/70">
               {failed

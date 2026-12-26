@@ -13,6 +13,9 @@ import EditProfile from "./components/EditProfile";
 import MyNetwork from "./pages/MyNetwork";
 import MyRequests from "./pages/MyRequests";
 import Chat from "./pages/Chat";
+import Premium from "./pages/Premium";
+import PublicPage from "./pages/PublicPage";
+import { publicPages } from "./utils/publicPages";
 
 const App = () => {
   return (
@@ -20,6 +23,13 @@ const App = () => {
       <Provider store={store}>
         <BrowserRouter>
           <Routes>
+            {Object.keys(publicPages).map((page) => (
+              <Route
+                key={page}
+                path={"/" + page}
+                element={<PublicPage page={page} />}
+              />
+            ))}
             <Route path="/login" element={<AuthPage key="login" />} />
             <Route path="/signup" element={<AuthPage key="signup" signup />} />
             <Route element={<Layout />}>
@@ -27,6 +37,7 @@ const App = () => {
               <Route path="/feed" element={<Feed />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/premium" element={<Premium />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/delete-account" element={<DeleteAccount />} />
               <Route path="/profile/edit" element={<EditProfile />} />

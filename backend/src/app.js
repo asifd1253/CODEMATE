@@ -16,8 +16,12 @@ app.use(
     credentials: true,
   }),
 );
+const billing = require("./routes/billingRouter");
+app.post("/billing/webhook", express.raw({ type: "application/json" }), billing.webhook);
 app.use(express.json());
 app.use(cookieParser());
+app.use("/billing", billing.router);
+app.use("/support", require("./routes/supportRouter"));
 
 const authRouter = require("../src/routes/authRouter.js");
 const profileRouter = require("../src/routes/profileRouter.js");

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import PolicyLinks from "../components/PolicyLinks";
 import { useDispatch } from "react-redux";
 import axios from "axios";
 import {
@@ -105,7 +106,10 @@ function errorMessage(error, signup) {
 }
 
 export default function AuthPage({ signup = false }) {
-  useLoggedIn();
+  const [params] = useSearchParams();
+  const premium = params.get("next") === "premium";
+  const destination = premium ? "/premium" : "/feed";
+  useLoggedIn(destination);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
@@ -136,7 +140,7 @@ export default function AuthPage({ signup = false }) {
         { withCredentials: true, timeout: 20000 },
       );
       dispatch(addUser(signup ? data.data : data));
-      navigate(signup ? "/profile/edit" : "/feed", { replace: true });
+      navigate(signup ? "/profile/edit" : destination, { replace: true });
     } catch (error) {
       setError(errorMessage(error, signup));
     } finally {
@@ -145,93 +149,118 @@ export default function AuthPage({ signup = false }) {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-shell">
-        <BrandPanel />
-        <section className="auth-panel" aria-labelledby="auth-title">
-          <h1 id="auth-title">
-            {signup ? "Create your account" : "Welcome back"}
-          </h1>
-          <p>
-            {signup
-              ? "You’ll add your profile photo in the next step."
-              : "Log in to connect with other developers."}
-          </p>
-          <form
-            onSubmit={submit}
-            onInput={() => setError("")}
-            aria-busy={pending}
-          >
-            <fieldset disabled={pending}>
-              {signup && (
-                <div className="auth-names">
-                  <Field
-                    icon={UserRound}
-                    label="First name"
-                    name="firstName"
-                    autoComplete="given-name"
-                  />
-                  <Field
-                    icon={UserRound}
-                    label="Last name"
-                    name="lastName"
-                    autoComplete="family-name"
-                  />
-                </div>
-              )}
-              <Field
-                icon={Mail}
-                label="Email address"
-                name="emailId"
-                type="email"
-                autoComplete={signup ? "email" : "username"}
-              />
-              <Field
-                icon={LockKeyhole}
-                label="Password"
-                name="password"
-                type="password"
-                autoComplete={signup ? "new-password" : "current-password"}
-                hint={signup && passwordHint}
-              />
-              {signup && (
+    <div className="bg-[#11161d] text-slate-300">
+      <main className="auth-page">
+        <div className="auth-shell">
+          <BrandPanel />
+          <section className="auth-panel" aria-labelledby="auth-title">
+            <h1 id="auth-title">
+              {signup ? "Create your account" : "Welcome back"}
+            </h1>
+            <p>
+              {signup
+                ? "You’ll add your profile photo in the next step."
+                : "Log in to connect with other developers."}
+            </p>
+            <form
+              onSubmit={submit}
+              onInput={() => setError("")}
+              aria-busy={pending}
+            >
+              <fieldset disabled={pending}>
+                {signup && (
+                  <div className="auth-names">
+                    <Field
+                      icon={UserRound}
+                      label="First name"
+                      name="firstName"
+                      autoComplete="given-name"
+                    />
+                    <Field
+                      icon={UserRound}
+                      label="Last name"
+                      name="lastName"
+                      autoComplete="family-name"
+                    />
+                  </div>
+                )}
+                <Field
+                  icon={Mail}
+                  label="Email address"
+                  name="emailId"
+                  type="email"
+                  autoComplete={signup ? "email" : "username"}
+                />
                 <Field
                   icon={LockKeyhole}
-                  label="Confirm password"
-                  name="confirmPassword"
+                  label="Password"
+                  name="password"
                   type="password"
-                  autoComplete="new-password"
+                  autoComplete={signup ? "new-password" : "current-password"}
+                  hint={signup && passwordHint}
                 />
-              )}
-              {error && (
-                <div role="alert" className="auth-error">
-                  <CircleAlert size={18} />
-                  {error}
-                </div>
-              )}
-              <button type="submit" className="auth-submit" disabled={pending}>
-                {pending ? (
-                  <>
-                    <span className="loading loading-spinner loading-sm" />
-                    {signup ? "Creating account…" : "Logging in…"}
-                  </>
-                ) : (
-                  <>
-                    {signup ? "Create account" : "Log in"}
-                    <ArrowRight size={18} />
-                  </>
+                {signup && (
+                  <Field
+                    icon={LockKeyhole}
+                    label="Confirm password"
+                    name="confirmPassword"
+                    type="password"
+                    autoComplete="new-password"
+                  />
                 )}
-              </button>
-            </fieldset>
-          </form>
-          <p className="auth-switch">
-            {signup ? "Already have an account?" : "New to CodeMate?"}{" "}
-            <Link to={signup ? "/login" : "/signup"}>
-              {signup ? "Log in" : "Sign up"}
-            </Link>
-          </p>
-        </section>
-      </div>
-    </main>
+                {error && (
+                  <div role="alert" className="auth-error">
+                    <CircleAlert size={18} />
+                    {error}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  className="auth-submit"
+                  disabled={pending}
+                >
+                  {pending ? (
+                    <>
+                      <span className="loading loading-spinner loading-sm" />
+                      {signup ? "Creating account…" : "Logging in…"}
+                    </>
+                  ) : (
+                    <>
+                      {signup ? "Create account" : "Log in"}
+                      <ArrowRight size={18} />
+                    </>
+                  )}
+                </button>
+              </fieldset>
+            </form>
+            {signup && (
+              <p className="text-center">
+                By signing up, you agree to the{" "}
+                <Link className="underline" to="/terms">
+                  terms
+                </Link>{" "}
+                and acknowledge our{" "}
+                <Link className="underline" to="/privacy">
+                  privacy policy
+                </Link>
+                .
+              </p>
+            )}
+            <p className="auth-switch">
+              {signup ? "Already have an account?" : "New to CodeMate?"}{" "}
+              <Link
+                to={
+                  (signup ? "/login" : "/signup") +
+                  (premium ? "?next=premium" : "")
+                }
+              >
+                {signup ? "Log in" : "Sign up"}
+              </Link>
+            </p>
+          </section>
+        </div>
+      </main>
+      <PolicyLinks />
+    </div>
   );
 }

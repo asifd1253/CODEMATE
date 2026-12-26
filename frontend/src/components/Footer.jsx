@@ -1,11 +1,13 @@
 import { CodeXml } from "lucide-react";
 import { NavLink } from "react-router";
 import "../styles/Footer.css";
+import PolicyLinks from "./PolicyLinks";
 
 const links = [
   ["/feed", "Discover"],
   ["/network", "My Network"],
   ["/requests", "Connect Requests"],
+  ["/premium", "Premium"],
   ["/settings", "Settings"],
 ];
 
@@ -25,9 +27,10 @@ export default function Footer() {
           ))}
         </nav>
         <small className="text-xs text-base-content/75">
-          © {new Date().getFullYear()} Asif Industries Ltd
+          © {new Date().getFullYear()} CodeMate
         </small>
       </div>
+      <PolicyLinks />
     </footer>
   );
 }

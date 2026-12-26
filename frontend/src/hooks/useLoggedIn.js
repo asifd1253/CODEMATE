@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import { addUser } from "../app/userSlice";
 import { BASE_URL } from "../utils/constants";
 
-const useLoggedIn = () => {
+const useLoggedIn = (destination = "/feed") => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -19,7 +19,7 @@ const useLoggedIn = () => {
         });
 
         dispatch(addUser(res.data));
-        navigate("/feed", { replace: true });
+        navigate(destination, { replace: true });
       } catch {
         // The form remains available to signed-out visitors.
       }
@@ -27,7 +27,7 @@ const useLoggedIn = () => {
 
     checkLogin();
     return () => controller.abort();
-  }, [dispatch, navigate]);
+  }, [dispatch, navigate, destination]);
 };
 
 export default useLoggedIn;

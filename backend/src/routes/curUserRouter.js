@@ -5,6 +5,8 @@ const bcrypt = require("bcrypt");
 const { authenticateUser, requireProfilePhoto } = require("../middlewares/authenticateUser.js");
 const Connect = require("../models/Connect");
 const Message = require("../models/Message");
+const Membership = require("../models/Membership");
+const { hasPremium, terminal, refresh, slot } = require("../utils/membership");
 const User = require("../models/user");
 
 const OTHERS_USER_SAFE_DATA =
@@ -70,6 +72,17 @@ curUserRouter.get("/user/feed", authenticateUser, requireProfilePhoto, async (re
     const page = parseInt(req.query.page) || 1;
     let limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
+    const filter = {};
+    if (req.query.skill !== undefined) {
+      const skill = req.query.skill;
+      if (typeof skill !== "string" || !skill.trim() || skill.length > 60) {
+        return res.status(400).json({ message: "Choose a skill up to 60 characters." });
+      }
+      if (!await hasPremium(curUser._id)) {
+        return res.status(403).json({ message: "Premium is required for skill filters." });
+      }
+      filter.skills = skill.trim();
+    }
     limit = limit > 10 ? 10 : limit;
 
     const totalConnects = await Connect.find({
@@ -87,11 +100,13 @@ curUserRouter.get("/user/feed", authenticateUser, requireProfilePhoto, async (re
     hideInFeed.add(curUser._id.toString());
 
     const feedUsers = await User.find({
+      ...filter,
       photoUrl: User.photoFilter,
       _id: {
         $nin: [...hideInFeed],
       },
     })
+      .collation({ locale: "en", strength: 2 })
       .select(OTHERS_USER_SAFE_DATA)
       .skip(skip)
       .limit(limit);
@@ -134,6 +149,19 @@ curUserRouter.delete("/user/delete", authenticateUser, async (req, res) => {
         message: "Incorrect password.",
       });
     }
+
+    const pendingCheckout = await Membership.findOne({ _id: slot(userId), status: "created" });
+    if (pendingCheckout) await refresh(pendingCheckout);
+    const openBilling = await Membership.exists({
+      _id: { $in: [slot(userId), "live:" + userId] }, status: { $nin: terminal },
+      $or: [
+        { status: { $ne: "creating" } },
+        { status: "creating", reservedUntil: { $gt: new Date() } },
+      ],
+    });
+    if (openBilling) return res.status(409).json({
+      message: "Open Settings → Premium and stop renewal before deleting your account. Unfinished checkouts expire after 24 hours.",
+    });
 
     // Delete all connections involving this user
     await Connect.deleteMany({

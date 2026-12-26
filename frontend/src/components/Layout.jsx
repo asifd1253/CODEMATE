@@ -35,13 +35,20 @@ const Layout = () => {
         if (controller.signal.aborted) return;
         if ([400, 401].includes(error.response?.status)) {
           dispatch(removeUser());
-          navigate("/login", { replace: true });
+          navigate(
+            pathname === "/"
+              ? "/about"
+              : pathname.replace(/\/+$/, "") === "/premium"
+                ? "/login?next=premium"
+                : "/login",
+            { replace: true },
+          );
         } else {
           setLoadFailed(true);
         }
       });
     return () => controller.abort();
-  }, [userData, loadFailed, dispatch, navigate]);
+  }, [userData, loadFailed, dispatch, navigate, pathname]);
 
   if (!userData) {
     return (
@@ -65,6 +72,7 @@ const Layout = () => {
   const accountPages = [
     "/profile/edit",
     "/settings",
+    "/premium",
     "/reset-password",
     "/delete-account",
   ];

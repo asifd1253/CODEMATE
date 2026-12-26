@@ -1,5 +1,11 @@
 ﻿import { Link } from "react-router";
-import { ChevronRight, LockKeyhole, Trash2, UserRound } from "lucide-react";
+import {
+  ChevronRight,
+  LockKeyhole,
+  Trash2,
+  UserRound,
+  Crown,
+} from "lucide-react";
 import "../styles/Settings.css";
 
 function SettingsRow({ to, icon: Icon, title, children }) {
@@ -48,6 +54,16 @@ export default function Settings() {
             </div>
           </section>
 
+          <section aria-labelledby="billing-heading">
+            <h2 id="billing-heading" className="settings-heading">
+              Membership and billing
+            </h2>
+            <div className="settings-panel">
+              <SettingsRow to="/premium" icon={Crown} title="Premium">
+                View your plan, subscribe or stop renewal.
+              </SettingsRow>
+            </div>
+          </section>
           <section aria-labelledby="deletion-heading">
             <h2 id="deletion-heading" className="settings-heading">
               Account deletion
